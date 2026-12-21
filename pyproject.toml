@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "stratos-agent"
+version = "0.0.1"
+description = "Clean-room, cross-platform voice and screen desktop agent."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "httpx",
+    "websockets>=13",
+    "pydantic>=2.7",
+    "numpy",
+    "pillow",
+    "mss",
+    "pynput",
+    "rich",
+]
+
+[project.optional-dependencies]
+voice = ["sounddevice", "faster-whisper"]
+windows = ["pywinauto"]
+macos = [
+    "pyobjc-framework-ApplicationServices",
+    "pyobjc-framework-Quartz",
+    "pyobjc-framework-Cocoa",
+]
+dev = ["pytest", "pytest-asyncio", "ruff", "mypy"]
+
+[project.scripts]
+stratos = "stratos.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stratos"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["live: calls a real paid API, only runs with STRATOS_LIVE=1"]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
