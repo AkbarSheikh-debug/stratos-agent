@@ -88,6 +88,13 @@ def _demo_protocol(_args: argparse.Namespace) -> int:
     return run_demo()
 
 
+def _demo_stream(args: argparse.Namespace) -> int:
+    from stratos.demos.stream_demo import cmd_stream
+
+    _load_dotenv()
+    return cmd_stream(args)
+
+
 def _demo_schema(args: argparse.Namespace) -> int:
     from stratos.protocol.schema import export_schema
 
@@ -100,19 +107,66 @@ DemoFunc = Callable[[argparse.Namespace], int]
 DEMOS: dict[str, DemoFunc] = {
     "protocol": _demo_protocol,
     "schema": _demo_schema,
+    "stream": _demo_stream,
 }
 
 
 def cmd_demo(args: argparse.Namespace) -> int:
     available = ", ".join(DEMOS)
     if args.name is None:
-        print(f"stratos demo <name>: available: {available}. More demos coming in Stage 2 on.")
+        print(f"stratos demo <name>: available: {available}. More demos coming in Stage 3 on.")
         return 0
     func = DEMOS.get(args.name)
     if func is None:
         print(f"stratos demo: unknown demo {args.name!r}. Available: {available}.")
         return 2
     return func(args)
+
+
+def _load_dotenv() -> None:
+    """Load keys from ./.env (never overriding the environment). Values are never printed."""
+    from stratos.providers.keys import load_env_file
+
+    load_env_file(Path.cwd() / ".env")
+
+
+def cmd_ping(args: argparse.Namespace) -> int:
+    from stratos.demos.ping import cmd_ping as run
+
+    _load_dotenv()
+    return run(args)
+
+
+def cmd_usage(args: argparse.Namespace) -> int:
+    from rich.console import Console
+    from rich.table import Table
+
+    from stratos.providers.budget import DEFAULT_LOG, summarize_usage
+
+    path = Path(args.log) if args.log else DEFAULT_LOG
+    rows = summarize_usage(path)
+    if not rows:
+        print(f"no usage recorded yet ({path})")
+        return 0
+    table = Table(title=f"token usage ({path})")
+    for col in ("Vendor", "Model", "Calls", "Prompt", "Completion", "Total", "Estimated calls"):
+        table.add_column(col)
+    grand = 0
+    for r in rows:
+        total = r["prompt_tokens"] + r["completion_tokens"]
+        grand += total
+        table.add_row(
+            r["vendor"],
+            r["model"],
+            str(r["calls"]),
+            str(r["prompt_tokens"]),
+            str(r["completion_tokens"]),
+            str(total),
+            str(r["estimated_calls"]),
+        )
+    Console().print(table)
+    print(f"total: {grand} tokens")
+    return 0
 
 
 def _pending(name: str, stage: int) -> int:
@@ -129,10 +183,28 @@ def build_parser() -> argparse.ArgumentParser:
     doctor = sub.add_parser("doctor", help="check the local environment")
     doctor.set_defaults(func=cmd_doctor)
 
-    demo = sub.add_parser("demo", help="run a stage demo (protocol, schema)")
+    demo = sub.add_parser("demo", help="run a stage demo (protocol, schema, stream)")
     demo.add_argument("name", nargs="?", help="demo to run: " + ", ".join(DEMOS))
     demo.add_argument("--out", help="schema demo: write the schema here instead")
+    demo.add_argument("--provider", help="stream demo: provider as vendor:model")
+    demo.add_argument("--compare", nargs="+", metavar="P", help="stream demo: compare providers")
+    demo.add_argument("--prompt", help="stream demo: prompt text")
+    demo.add_argument("--image", help="stream demo: image file to send")
+    demo.add_argument("--runs", type=int, default=3, help="stream demo: runs per provider")
+    demo.add_argument("--max-tokens", type=int, default=None, help="stream demo: max_tokens")
+    demo.add_argument("--live", action="store_true", help="allow calls to paid vendors")
+    demo.add_argument("--yes-spend", action="store_true", help="allow more than 5 paid runs")
     demo.set_defaults(func=cmd_demo)
+
+    ping = sub.add_parser("ping", help="smoke-test one provider (paid calls need --live)")
+    ping.add_argument("provider", help="vendor:model, for example deepseek:deepseek-flash")
+    ping.add_argument("--vision", action="store_true", help="send one tiny test image")
+    ping.add_argument("--live", action="store_true", help="really call a paid vendor (one call)")
+    ping.set_defaults(func=cmd_ping)
+
+    usage = sub.add_parser("usage", help="token totals per vendor/model from runs/usage.jsonl")
+    usage.add_argument("--log", help="read this usage log instead")
+    usage.set_defaults(func=cmd_usage)
 
     for name, stage in PENDING.items():
         p = sub.add_parser(name, help=f"coming in Stage {stage}")
