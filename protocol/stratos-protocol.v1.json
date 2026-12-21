@@ -1,0 +1,1072 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:stratos:protocol:stratos.v1",
+  "title": "stratos.v1",
+  "description": "Text messages of the stratos.v1 WebSocket protocol between body and brain. Binary frames carry media behind the header described in x-media-header.",
+  "oneOf": [
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "session.create"
+        },
+        "data": {
+          "$ref": "#/$defs/session.create"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "frame"
+        },
+        "data": {
+          "$ref": "#/$defs/frame"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "elements"
+        },
+        "data": {
+          "$ref": "#/$defs/elements"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "task.start"
+        },
+        "data": {
+          "$ref": "#/$defs/task.start"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "speech.partial"
+        },
+        "data": {
+          "$ref": "#/$defs/speech.partial"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "speech.final"
+        },
+        "data": {
+          "$ref": "#/$defs/speech.final"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "action.result"
+        },
+        "data": {
+          "$ref": "#/$defs/action.result"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "confirm.response"
+        },
+        "data": {
+          "$ref": "#/$defs/confirm.response"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "user.interrupt"
+        },
+        "data": {
+          "$ref": "#/$defs/user.interrupt"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "mode.set"
+        },
+        "data": {
+          "$ref": "#/$defs/mode.set"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "session.ready"
+        },
+        "data": {
+          "$ref": "#/$defs/session.ready"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "command"
+        },
+        "data": {
+          "$ref": "#/$defs/command"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "confirm.request"
+        },
+        "data": {
+          "$ref": "#/$defs/confirm.request"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "companion"
+        },
+        "data": {
+          "$ref": "#/$defs/companion"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "say"
+        },
+        "data": {
+          "$ref": "#/$defs/say"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "task.update"
+        },
+        "data": {
+          "$ref": "#/$defs/task.update"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "stop"
+        },
+        "data": {
+          "$ref": "#/$defs/stop"
+        }
+      }
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "data": {
+          "$ref": "#/$defs/error"
+        }
+      }
+    }
+  ],
+  "x-media-header": {
+    "struct": ">BIQ",
+    "size": 13,
+    "fields": [
+      "kind:uint8",
+      "seq:uint32",
+      "ts_ms:uint64"
+    ],
+    "kinds": {
+      "jpeg": 1,
+      "pcm16": 2
+    }
+  },
+  "$defs": {
+    "Envelope": {
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": "stratos.v1",
+          "title": "V",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "session": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Session"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "integer"
+        },
+        "data": {
+          "additionalProperties": true,
+          "title": "Data",
+          "type": "object"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "id",
+        "session",
+        "ts",
+        "data"
+      ],
+      "title": "Envelope",
+      "type": "object"
+    },
+    "UIElement": {
+      "additionalProperties": false,
+      "description": "One accessibility element. ``bbox`` is (x, y, w, h) in screenshot pixels.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "bbox": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Bbox",
+          "type": "array"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "secure": {
+          "default": false,
+          "title": "Secure",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "name",
+        "bbox"
+      ],
+      "title": "UIElement",
+      "type": "object"
+    },
+    "session.create": {
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "enum": [
+            "macos",
+            "windows",
+            "linux"
+          ],
+          "title": "Platform",
+          "type": "string"
+        },
+        "screen_width": {
+          "exclusiveMinimum": 0,
+          "title": "Screen Width",
+          "type": "integer"
+        },
+        "screen_height": {
+          "exclusiveMinimum": 0,
+          "title": "Screen Height",
+          "type": "integer"
+        },
+        "scale": {
+          "exclusiveMinimum": 0,
+          "title": "Scale",
+          "type": "number"
+        },
+        "capabilities": {
+          "items": {
+            "enum": [
+              "frames",
+              "elements",
+              "voice",
+              "input",
+              "ax_actions",
+              "overlay",
+              "confirm_ui"
+            ],
+            "type": "string"
+          },
+          "title": "Capabilities",
+          "type": "array"
+        },
+        "mode": {
+          "default": "dry-run",
+          "enum": [
+            "dry-run",
+            "guide",
+            "background",
+            "drive"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "target_app": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Target App"
+        },
+        "generation": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Generation",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "platform",
+        "screen_width",
+        "screen_height",
+        "scale",
+        "capabilities",
+        "target_app"
+      ],
+      "title": "SessionCreateEvent",
+      "type": "object",
+      "x-event-type": "session.create",
+      "x-direction": "client-to-brain"
+    },
+    "frame": {
+      "additionalProperties": false,
+      "description": "Announces a screenshot; the JPEG follows as a binary frame with the same seq.",
+      "properties": {
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "diff": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Diff",
+          "type": "number"
+        },
+        "captured_ts": {
+          "title": "Captured Ts",
+          "type": "integer"
+        },
+        "sent_ts": {
+          "title": "Sent Ts",
+          "type": "integer"
+        },
+        "target_app": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Target App"
+        }
+      },
+      "required": [
+        "seq",
+        "width",
+        "height",
+        "diff",
+        "captured_ts",
+        "sent_ts",
+        "target_app"
+      ],
+      "title": "FrameEvent",
+      "type": "object",
+      "x-event-type": "frame",
+      "x-direction": "client-to-brain"
+    },
+    "elements": {
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/UIElement"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "seq",
+        "items"
+      ],
+      "title": "ElementsEvent",
+      "type": "object",
+      "x-event-type": "elements",
+      "x-direction": "client-to-brain"
+    },
+    "task.start": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "typed",
+            "voice",
+            "mcp"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "source"
+      ],
+      "title": "TaskStartEvent",
+      "type": "object",
+      "x-event-type": "task.start",
+      "x-direction": "client-to-brain"
+    },
+    "speech.partial": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "stable_ms": {
+          "minimum": 0,
+          "title": "Stable Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text",
+        "stable_ms"
+      ],
+      "title": "SpeechPartialEvent",
+      "type": "object",
+      "x-event-type": "speech.partial",
+      "x-direction": "client-to-brain"
+    },
+    "speech.final": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "ended_ts": {
+          "title": "Ended Ts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text",
+        "ended_ts"
+      ],
+      "title": "SpeechFinalEvent",
+      "type": "object",
+      "x-event-type": "speech.final",
+      "x-direction": "client-to-brain"
+    },
+    "action.result": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "title": "Action Id",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error"
+        },
+        "posted": {
+          "title": "Posted",
+          "type": "boolean"
+        },
+        "via": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Via"
+        },
+        "timings": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Timings",
+          "type": "object"
+        }
+      },
+      "required": [
+        "action_id",
+        "ok",
+        "error",
+        "posted",
+        "via",
+        "timings"
+      ],
+      "title": "ActionResultEvent",
+      "type": "object",
+      "x-event-type": "action.result",
+      "x-direction": "client-to-brain"
+    },
+    "confirm.response": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "title": "Action Id",
+          "type": "string"
+        },
+        "approved": {
+          "title": "Approved",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "action_id",
+        "approved"
+      ],
+      "title": "ConfirmResponseEvent",
+      "type": "object",
+      "x-event-type": "confirm.response",
+      "x-direction": "client-to-brain"
+    },
+    "user.interrupt": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "esc_esc",
+            "pointer",
+            "keyboard"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "generation": {
+          "description": "The NEW generation, after the bump.",
+          "minimum": 1,
+          "title": "Generation",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "generation"
+      ],
+      "title": "UserInterruptEvent",
+      "type": "object",
+      "x-event-type": "user.interrupt",
+      "x-direction": "client-to-brain"
+    },
+    "mode.set": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "dry-run",
+            "guide",
+            "background",
+            "drive"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "title": "ModeSetEvent",
+      "type": "object",
+      "x-event-type": "mode.set",
+      "x-direction": "client-to-brain"
+    },
+    "session.ready": {
+      "additionalProperties": false,
+      "properties": {
+        "session": {
+          "title": "Session",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "dry-run",
+            "guide",
+            "background",
+            "drive"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "coord_note": {
+          "title": "Coord Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session",
+        "mode",
+        "coord_note"
+      ],
+      "title": "SessionReadyEvent",
+      "type": "object",
+      "x-event-type": "session.ready",
+      "x-direction": "brain-to-client"
+    },
+    "command": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "title": "Action Id",
+          "type": "string"
+        },
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "generation": {
+          "minimum": 1,
+          "title": "Generation",
+          "type": "integer"
+        },
+        "line": {
+          "title": "Line",
+          "type": "string"
+        },
+        "op": {
+          "title": "Op",
+          "type": "string"
+        },
+        "args": {
+          "additionalProperties": true,
+          "title": "Args",
+          "type": "object"
+        },
+        "point": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Screenshot pixels.",
+          "title": "Point"
+        },
+        "element_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Element Id"
+        },
+        "risk": {
+          "title": "Risk",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "dry-run",
+            "guide",
+            "background",
+            "drive"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action_id",
+        "task_id",
+        "generation",
+        "line",
+        "op",
+        "args",
+        "point",
+        "element_id",
+        "risk",
+        "mode"
+      ],
+      "title": "CommandEvent",
+      "type": "object",
+      "x-event-type": "command",
+      "x-direction": "brain-to-client"
+    },
+    "confirm.request": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "title": "Action Id",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "timeout_s": {
+          "default": 20.0,
+          "exclusiveMinimum": 0,
+          "title": "Timeout S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "action_id",
+        "line",
+        "reason"
+      ],
+      "title": "ConfirmRequestEvent",
+      "type": "object",
+      "x-event-type": "confirm.request",
+      "x-direction": "brain-to-client"
+    },
+    "companion": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "idle",
+            "listening",
+            "thinking",
+            "acting",
+            "confirming",
+            "paused",
+            "done",
+            "error"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "point": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Point"
+        }
+      },
+      "required": [
+        "state",
+        "label",
+        "point"
+      ],
+      "title": "CompanionEvent",
+      "type": "object",
+      "x-event-type": "companion",
+      "x-direction": "brain-to-client"
+    },
+    "say": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "SayEvent",
+      "type": "object",
+      "x-event-type": "say",
+      "x-direction": "brain-to-client"
+    },
+    "task.update": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "done",
+            "failed",
+            "stopped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "status",
+        "summary"
+      ],
+      "title": "TaskUpdateEvent",
+      "type": "object",
+      "x-event-type": "task.update",
+      "x-direction": "brain-to-client"
+    },
+    "stop": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "StopEvent",
+      "type": "object",
+      "x-event-type": "stop",
+      "x-direction": "brain-to-client"
+    },
+    "error": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ErrorEvent",
+      "type": "object",
+      "x-event-type": "error",
+      "x-direction": "brain-to-client"
+    }
+  }
+}

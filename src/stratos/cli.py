@@ -6,7 +6,8 @@ import argparse
 import os
 import platform
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from pathlib import Path
 
 KEY_NAMES: tuple[str, ...] = (
     "OPENAI_API_KEY",
@@ -23,7 +24,6 @@ PENDING: dict[str, int] = {
     "brain": 9,
     "body": 9,
     "run": 9,
-    "demo": 1,
     "replay": 11,
     "bench": 11,
     "mcp": 11,
@@ -82,6 +82,39 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _demo_protocol(_args: argparse.Namespace) -> int:
+    from stratos.demos.protocol_demo import main as run_demo
+
+    return run_demo()
+
+
+def _demo_schema(args: argparse.Namespace) -> int:
+    from stratos.protocol.schema import export_schema
+
+    out = Path(args.out) if args.out else None
+    print(f"wrote {export_schema(out)}")
+    return 0
+
+
+DemoFunc = Callable[[argparse.Namespace], int]
+DEMOS: dict[str, DemoFunc] = {
+    "protocol": _demo_protocol,
+    "schema": _demo_schema,
+}
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    available = ", ".join(DEMOS)
+    if args.name is None:
+        print(f"stratos demo <name>: available: {available}. More demos coming in Stage 2 on.")
+        return 0
+    func = DEMOS.get(args.name)
+    if func is None:
+        print(f"stratos demo: unknown demo {args.name!r}. Available: {available}.")
+        return 2
+    return func(args)
+
+
 def _pending(name: str, stage: int) -> int:
     print(f"stratos {name}: coming in Stage {stage}")
     return 0
@@ -95,6 +128,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     doctor = sub.add_parser("doctor", help="check the local environment")
     doctor.set_defaults(func=cmd_doctor)
+
+    demo = sub.add_parser("demo", help="run a stage demo (protocol, schema)")
+    demo.add_argument("name", nargs="?", help="demo to run: " + ", ".join(DEMOS))
+    demo.add_argument("--out", help="schema demo: write the schema here instead")
+    demo.set_defaults(func=cmd_demo)
 
     for name, stage in PENDING.items():
         p = sub.add_parser(name, help=f"coming in Stage {stage}")
