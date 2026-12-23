@@ -9,6 +9,9 @@ Stratos is inspired by OpenAI Skydive and is a clean-room project built from scr
 
 **Status: under construction, built stage by stage.**
 
+The exact Claude Code prompt for each finished stage, and the commands used to test it,
+are in [docs/PROMPTS.md](docs/PROMPTS.md).
+
 ## Quick start
 
 ```bash
