@@ -52,3 +52,8 @@ src = ["src", "tests"]
 python_version = "3.11"
 strict = true
 mypy_path = "src"
+
+[[tool.mypy.overrides]]
+# Optional OS accessibility libraries, imported lazily; none ship type stubs.
+module = ["pywinauto.*", "ApplicationServices", "AppKit", "pyatspi"]
+ignore_missing_imports = true

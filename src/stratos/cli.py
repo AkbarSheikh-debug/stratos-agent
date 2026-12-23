@@ -30,20 +30,29 @@ PENDING: dict[str, int] = {
 }
 
 
-def _screen_size() -> str:
-    """Return the primary screen size, or "no display" if mss cannot see one."""
-    try:
-        import mss  # lazy: must not break import on a headless machine
+def _screen_rows() -> list[tuple[str, str]]:
+    """Screen size in OS units, screenshot size in pixels and the scale between them."""
+    from stratos.vision.capture import describe_screen
 
-        factory = getattr(mss, "MSS", None) or mss.mss  # mss>=10 renamed the class
-        with factory() as sct:
-            monitors = sct.monitors
-            if len(monitors) < 2:
-                return "no display"
-            primary = monitors[1]
-            return f"{primary['width']}x{primary['height']}"
-    except Exception:  # noqa: BLE001 - any failure (no lib, no display, driver error) means no screen
-        return "no display"
+    info = describe_screen()
+    if info is None:
+        return [("Screen", "no display")]
+    return [
+        ("Screen (OS units)", f"{info.screen_w}x{info.screen_h}"),
+        ("Screenshot (pixels)", f"{info.shot_w}x{info.shot_h}"),
+        ("Scale", f"{info.scale:.2f}"),
+    ]
+
+
+def _accessibility_status() -> str:
+    from rich.markup import escape
+
+    from stratos.vision.ax import NullAccessibility, make_accessibility
+
+    backend = make_accessibility()
+    if isinstance(backend, NullAccessibility):
+        return f"[dim]none[/dim] ({escape(backend.reason)})"
+    return f"[green]{escape(backend.name)}[/green]"
 
 
 def _ollama_status() -> str:
@@ -62,6 +71,9 @@ def _ollama_status() -> str:
 
 
 def cmd_doctor(_args: argparse.Namespace) -> int:
+    from stratos.body.startup import start_body
+
+    start_body()  # before any capture library, so sizes come out in physical pixels
     from rich.console import Console
     from rich.table import Table
 
@@ -71,7 +83,9 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
 
     table.add_row("Python", platform.python_version())
     table.add_row("OS", f"{platform.system()} {platform.release()}")
-    table.add_row("Screen", _screen_size())
+    for check, result in _screen_rows():
+        table.add_row(check, result)
+    table.add_row("Accessibility", _accessibility_status())
     for name in KEY_NAMES:
         # Only the variable name is ever shown, never the value.
         state = "[green]set[/green]" if os.environ.get(name) else "[dim]not set[/dim]"
@@ -103,8 +117,18 @@ def _demo_schema(args: argparse.Namespace) -> int:
     return 0
 
 
+def _demo_eyes(args: argparse.Namespace) -> int:
+    from stratos.body.startup import start_body
+
+    start_body()  # first, before mss, pywinauto or pynput are imported
+    from stratos.demos.eyes_demo import cmd_eyes
+
+    return cmd_eyes(args)
+
+
 DemoFunc = Callable[[argparse.Namespace], int]
 DEMOS: dict[str, DemoFunc] = {
+    "eyes": _demo_eyes,
     "protocol": _demo_protocol,
     "schema": _demo_schema,
     "stream": _demo_stream,
@@ -114,7 +138,7 @@ DEMOS: dict[str, DemoFunc] = {
 def cmd_demo(args: argparse.Namespace) -> int:
     available = ", ".join(DEMOS)
     if args.name is None:
-        print(f"stratos demo <name>: available: {available}. More demos coming in Stage 3 on.")
+        print(f"stratos demo <name>: available: {available}. More demos coming in Stage 4 on.")
         return 0
     func = DEMOS.get(args.name)
     if func is None:
@@ -183,7 +207,7 @@ def build_parser() -> argparse.ArgumentParser:
     doctor = sub.add_parser("doctor", help="check the local environment")
     doctor.set_defaults(func=cmd_doctor)
 
-    demo = sub.add_parser("demo", help="run a stage demo (protocol, schema, stream)")
+    demo = sub.add_parser("demo", help="run a stage demo (eyes, protocol, schema, stream)")
     demo.add_argument("name", nargs="?", help="demo to run: " + ", ".join(DEMOS))
     demo.add_argument("--out", help="schema demo: write the schema here instead")
     demo.add_argument("--provider", help="stream demo: provider as vendor:model")
@@ -194,6 +218,9 @@ def build_parser() -> argparse.ArgumentParser:
     demo.add_argument("--max-tokens", type=int, default=None, help="stream demo: max_tokens")
     demo.add_argument("--live", action="store_true", help="allow calls to paid vendors")
     demo.add_argument("--yes-spend", action="store_true", help="allow more than 5 paid runs")
+    demo.add_argument("--seconds", type=float, default=15.0, help="eyes demo: how long to watch")
+    demo.add_argument("--target-app", help="eyes demo: app or window to read elements from")
+    demo.add_argument("--threshold", type=float, default=2.5, help="eyes demo: gate threshold")
     demo.set_defaults(func=cmd_demo)
 
     ping = sub.add_parser("ping", help="smoke-test one provider (paid calls need --live)")
